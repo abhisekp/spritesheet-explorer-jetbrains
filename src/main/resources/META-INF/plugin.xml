@@ -1,0 +1,16 @@
+<idea-plugin>
+  <id>com.abhisekp.spritesheetexplorer</id>
+  <name>Spritesheet Explorer</name>
+  <vendor url="https://spritesheet-explorer.app.abhisekp.com">Abhisek Pattnaik</vendor>
+  <idea-version since-build="243"/>
+  <depends>com.intellij.modules.platform</depends>
+  <description><![CDATA[Browse sprites from a local XML TextureAtlas and its companion image inside your IDE. Atlas folders have a distinct Project view icon. Right-click a folder, atlas XML, or sheet image and choose <b>Open Spritesheet Explorer</b>. Select a frame to preview its packed pixels, name, dimensions and coordinates. Supports TextureAtlas/SubTexture XML with PNG, JPEG or GIF sheets. Files are read locally.]]></description>
+  <extensions defaultExtensionNs="com.intellij">
+    <iconProvider implementation="com.abhisekp.sprites.AtlasIconProvider"/>
+  </extensions>
+  <actions>
+    <action id="com.abhisekp.sprites.open" class="com.abhisekp.sprites.OpenAtlas" text="Open Spritesheet Explorer" icon="/icons/atlas.svg">
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>
