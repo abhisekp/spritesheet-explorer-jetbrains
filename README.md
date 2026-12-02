@@ -1,5 +1,9 @@
 # Spritesheet Explorer for JetBrains IDEs
 
+[![Get from Marketplace](https://img.shields.io/badge/Get%20from-Marketplace-18181b?logo=jetbrains)](https://plugins.jetbrains.com/plugin/36664-spritesheet-explorer)
+
+[Landing page](https://spritesheet-explorer-jetbrains.vercel.app) · [Terms of Service](docs/terms.html) · [Privacy Policy](docs/privacy.html)
+
 Browse local sprites directly in the Project view of IntelliJ Platform IDEs. A folder with a TextureAtlas XML file and its companion image gets an atlas icon. Right-click the folder, XML file, or adjacent sheet image and choose **Open Spritesheet Explorer**. If several atlases match, choose one. Select a sprite to see the packed pixels and coordinates.
 
 The plugin targets IntelliJ Platform build 243 (2024.3) and newer and uses only the platform module. It reads TextureAtlas/SubTexture XML and PNG, JPEG or GIF images locally. Preview coordinates refer to the packed sheet. It does not reconstruct trimming or rotation.
