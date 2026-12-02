@@ -14,6 +14,6 @@ Use JDK 21 and Gradle 8.13. Run `gradle buildPlugin`. In your IDE, open **Settin
 
 ## Release
 
-The plugin is free. For the first version, download the GitHub Actions build artifact, extract the outer artifact archive, and upload the inner distribution ZIP using the vendor account on JetBrains Marketplace.
+Pull requests and pushes to main build and test the plugin. A matching version tag also submits the verified ZIP to [Marketplace listing 36664](https://plugins.jetbrains.com/plugin/36664-spritesheet-explorer) for review. The listing uses XML ID `com.abhisekp.spritesheetexplorer`.
 
-For later releases, store a JetBrains Marketplace publishing token as the GitHub Actions environment secret `PUBLISH_TOKEN` in the `marketplace` environment. Update `pluginVersion` in `gradle.properties` and push a matching tag such as `v1.0.1`. The workflow compiles and tests the plugin, retains the ZIP, and submits it to Marketplace. Only tagged releases run the publish job.
+Create a JetBrains Marketplace permanent token and store it as the GitHub Actions environment secret `PUBLISH_TOKEN` in the `marketplace` environment. For each update, increment `pluginVersion` in `gradle.properties`, commit the change to main, and push the matching tag (for example, `v1.0.1`). The workflow uploads the exact ZIP from the successful build to the default Marketplace channel.

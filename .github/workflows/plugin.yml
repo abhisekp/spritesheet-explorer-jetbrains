@@ -28,6 +28,24 @@ jobs:
         run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^pluginVersion=//p' gradle.properties)"
       - run: gradle buildPlugin testClasses
       - run: java -cp build/classes/java/main:build/classes/java/test com.abhisekp.sprites.AtlasSmoke
+      - name: Verify packaged Marketplace identity
+        run: |
+          python3 - <<'PY'
+          from io import BytesIO
+          from pathlib import Path
+          from xml.etree import ElementTree
+          from zipfile import ZipFile
+
+          archive, = Path("build/distributions").glob("*.zip")
+          with ZipFile(archive) as distribution:
+              jar, = [name for name in distribution.namelist()
+                      if name.endswith(".jar") and not name.endswith("-searchableOptions.jar")]
+              with ZipFile(BytesIO(distribution.read(jar))) as plugin:
+                  descriptor = ElementTree.fromstring(plugin.read("META-INF/plugin.xml"))
+          assert descriptor.findtext("id") == "com.abhisekp.spritesheetexplorer", "Wrong Marketplace XML ID"
+          version = Path("gradle.properties").read_text().strip().split("=", 1)[1]
+          assert descriptor.findtext("version") == version, "Wrong packaged version"
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: marketplace-distribution
@@ -40,26 +58,20 @@ jobs:
     environment: marketplace
     concurrency: marketplace-release
     steps:
-      - name: Check out the triggering commit
-        run: |
-          git init --object-format=sha256
-          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_REF"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
       - uses: actions/download-artifact@v4
         with:
           name: marketplace-distribution
-          path: build/distributions
-      - name: Publish the tested distribution to JetBrains Marketplace
+          path: distribution
+      - name: Submit the verified ZIP to Marketplace listing 36664
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
         run: |
-          test -n "$PUBLISH_TOKEN" || { echo "::error::Set the marketplace environment secret PUBLISH_TOKEN."; exit 1; }
-          gradle publishPlugin -x buildPlugin
+          test -n "$PUBLISH_TOKEN" || { echo "::error::Set PUBLISH_TOKEN in the marketplace environment."; exit 1; }
+          shopt -s nullglob
+          packages=(distribution/*.zip)
+          test "${#packages[@]}" -eq 1
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --header "Authorization: Bearer $PUBLISH_TOKEN" \
+            --form pluginId=36664 \
+            --form "file=@${packages[0]}" \
+            https://plugins.jetbrains.com/api/updates/upload

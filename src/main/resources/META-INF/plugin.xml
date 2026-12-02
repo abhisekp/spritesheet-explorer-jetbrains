@@ -1,5 +1,5 @@
 <idea-plugin>
-  <id>com.abhisekp.app.spritesheet-explorer</id>
+  <id>com.abhisekp.spritesheetexplorer</id>
   <name>Spritesheet Explorer</name>
   <vendor url="https://spritesheet-explorer.app.abhisekp.com">Abhisek Pattnaik</vendor>
   <idea-version since-build="243"/>
